@@ -24,6 +24,7 @@ var (
 	CodeSearch     = Tool{name: "code_search"}
 	ContextRead    = Tool{name: "context_read"}
 	SubmitAnalysis = Tool{name: "submit_analysis"}
+	ExecuteCode    = Tool{name: "execute_code"}
 )
 
 func OfName(name string) Tool {
@@ -36,7 +37,7 @@ func OfName(name string) Tool {
 }
 
 func allTools() []Tool {
-	return []Tool{Unknown, TaskDone, CodeComment, FileRead, FileFind, FileReadDiff, CodeSearch, ContextRead, SubmitAnalysis}
+	return []Tool{Unknown, TaskDone, CodeComment, FileRead, FileFind, FileReadDiff, CodeSearch, ContextRead, SubmitAnalysis, ExecuteCode}
 }
 
 // IsReserved reports whether a name is unavailable to Review MCP providers.

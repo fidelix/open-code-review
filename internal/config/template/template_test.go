@@ -568,3 +568,29 @@ func TestPlanRequired(t *testing.T) {
 		})
 	}
 }
+
+func TestApplyCodeMode(t *testing.T) {
+	tpl, err := LoadDefault()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tpl.ApplyCodeMode()
+	if !strings.Contains(tpl.MainTask.Messages[0].Content, "## Code Mode") {
+		t.Fatal("review MAIN_TASK system prompt missing Code Mode guidance")
+	}
+	if strings.Contains(tpl.MainTask.Messages[1].Content, "## Code Mode") {
+		t.Fatal("review MAIN_TASK user prompt should not receive Code Mode guidance")
+	}
+
+	scanTpl, err := LoadScanDefault()
+	if err != nil {
+		t.Fatal(err)
+	}
+	scanTpl.ApplyCodeMode()
+	if !strings.Contains(scanTpl.MainTask.Messages[0].Content, "## Code Mode") {
+		t.Fatal("scan MAIN_TASK system prompt missing Code Mode guidance")
+	}
+	if strings.Contains(scanTpl.MainTask.Messages[1].Content, "## Code Mode") {
+		t.Fatal("scan MAIN_TASK user prompt should not receive Code Mode guidance")
+	}
+}

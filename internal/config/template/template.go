@@ -299,6 +299,23 @@ func (t *ScanTemplate) ApplyLanguage(lang string) {
 	applyLanguage(&t.MemoryCompressionTask, instruction)
 }
 
+const codeModeSystemGuidance = "\n\n## Code Mode\n" +
+	"- Context exploration tools are consolidated behind `execute_code`, a synchronous read-only JavaScript sandbox.\n" +
+	"- Batch related lookups (e.g., searching callers, checking definitions, reading multiple files or diffs) into a single `execute_code` call and filter/summarize the results in JavaScript before returning only the relevant lines.\n" +
+	"- Keep using `code_comment` to submit findings and `task_done` when finished."
+
+// ApplyCodeMode appends concise code-mode usage guidance to the MAIN_TASK
+// system prompt.
+func (t *Template) ApplyCodeMode() {
+	applyLanguage(&t.MainTask, codeModeSystemGuidance)
+}
+
+// ApplyCodeMode appends concise code-mode usage guidance to the scan
+// MAIN_TASK system prompt.
+func (t *ScanTemplate) ApplyCodeMode() {
+	applyLanguage(&t.MainTask, codeModeSystemGuidance)
+}
+
 func (t *Template) Validate() error {
 	if t.MaxTokens <= 0 {
 		return fmt.Errorf("max_tokens must be positive")

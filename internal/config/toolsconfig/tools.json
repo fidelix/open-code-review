@@ -265,5 +265,24 @@
         "additionalProperties": false
       }
     }
+  },
+  {
+    "name": "execute_code",
+    "definition": {
+      "name": "execute_code",
+      "description": "Execute a synchronous JavaScript script in a read-only sandbox to batch and filter code exploration calls before returning a compact result. Use this instead of issuing many separate search/read turns.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Synchronous JavaScript code to run in the read-only exploration sandbox. Return a concise string or JSON-serializable value, or log with console.log(...)."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      }
+    }
   }
 ]

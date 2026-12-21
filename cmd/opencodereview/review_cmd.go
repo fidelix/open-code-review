@@ -54,6 +54,7 @@ type reviewOptions struct {
 	maxTokensBudget         int
 	effort                  string
 	plan                    bool
+	codeMode                bool
 	noFilter                bool
 	preview                 bool
 	analysis                bool
@@ -157,6 +158,9 @@ func executeReviewContext(ctx context.Context, opts reviewOptions) (retErr error
 	if !opts.plan {
 		cc.Template.PlanTask = nil
 	}
+	if opts.codeMode {
+		cc.Template.ApplyCodeMode()
+	}
 	applyCLIExcludes(cc, splitPaths(opts.excludes))
 
 	// Reject option injection before the first Git invocation.
@@ -228,8 +232,10 @@ func executeReviewContext(ctx context.Context, opts reviewOptions) (retErr error
 		return err
 	}
 	withSides := toolsconfig.WithComparisonSides
+	sideSource := "comparison"
 	if snapshot != nil {
 		withSides = toolsconfig.WithSnapshotSides
+		sideSource = "snapshot"
 	}
 	mainToolDefs, err = withSides(mainToolDefs)
 	if err != nil {
@@ -239,7 +245,20 @@ func executeReviewContext(ctx context.Context, opts reviewOptions) (retErr error
 	if err != nil {
 		return err
 	}
+	if opts.codeMode {
+		mainToolDefs, err = toolsconfig.WithCodeMode(mainToolDefs, sideSource)
+		if err != nil {
+			return err
+		}
+		planToolDefs, err = toolsconfig.WithCodeMode(planToolDefs, sideSource)
+		if err != nil {
+			return err
+		}
+	}
 	tools := buildToolRegistryWithCodeAccess(rt.Collector, codeTools.reader, codeTools.access)
+	if opts.codeMode {
+		tools.Register(tool.NewExecuteCode(tools, tool.ReviewCodeModeTools()))
+	}
 
 	var mcpClients []*mcp.Client
 	if snapshot == nil {

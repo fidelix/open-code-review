@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/alibaba/open-code-review/internal/config/template"
+	"github.com/alibaba/open-code-review/internal/config/toolsconfig"
 	"github.com/alibaba/open-code-review/internal/llm"
 	"github.com/alibaba/open-code-review/internal/reviewtask"
 	"github.com/alibaba/open-code-review/internal/scan"
@@ -39,6 +40,7 @@ type scanOptions struct {
 	maxGitProcs           int
 	preview               bool
 	noPlan                bool
+	codeMode              bool
 	noDedup               bool
 	noSummary             bool
 	batch                 string
@@ -173,6 +175,13 @@ func executeScanContext(ctx context.Context, opts scanOptions) (retErr error) {
 	if err != nil {
 		return fmt.Errorf("scan MAIN_TASK.tools: %w", err)
 	}
+	if opts.codeMode {
+		scanTpl.ApplyCodeMode()
+		scanToolDefs, err = toolsconfig.WithCodeMode(scanToolDefs, "")
+		if err != nil {
+			return fmt.Errorf("scan code mode tools: %w", err)
+		}
+	}
 	rt, err := loadLLMRuntime(cc.Template, llm.ResolveOptions{
 		Provider: opts.provider,
 		Model:    opts.model,
@@ -201,6 +210,9 @@ func executeScanContext(ctx context.Context, opts scanOptions) (retErr error) {
 		Runner:  cc.GitRunner,
 	}
 	tools := buildToolRegistry(rt.Collector, fileReader)
+	if opts.codeMode {
+		tools.Register(tool.NewExecuteCode(tools, tool.ScanCodeModeTools()))
+	}
 
 	ag := scan.NewAgent(scan.Args{
 		RepoDir:               cc.RepoDir,
