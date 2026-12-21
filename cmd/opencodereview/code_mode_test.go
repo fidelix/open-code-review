@@ -24,32 +24,32 @@ func TestParseFlags_CodeMode(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseReviewFlags default: %v", err)
 	}
-	if revDefault.codeMode {
-		t.Fatal("review --code-mode should default to false")
+	if !revDefault.codeMode {
+		t.Fatal("review --code-mode should default to true")
 	}
 
-	revEnabled, err := parseReviewFlags([]string{"--code-mode"})
+	revDisabled, err := parseReviewFlags([]string{"--code-mode=false"})
 	if err != nil {
-		t.Fatalf("parseReviewFlags --code-mode: %v", err)
+		t.Fatalf("parseReviewFlags --code-mode=false: %v", err)
 	}
-	if !revEnabled.codeMode {
-		t.Fatal("review --code-mode should set codeMode=true")
+	if revDisabled.codeMode {
+		t.Fatal("review --code-mode=false should set codeMode=false")
 	}
 
 	scanDefault, err := parseScanFlags(nil)
 	if err != nil {
 		t.Fatalf("parseScanFlags default: %v", err)
 	}
-	if scanDefault.codeMode {
-		t.Fatal("scan --code-mode should default to false")
+	if !scanDefault.codeMode {
+		t.Fatal("scan --code-mode should default to true")
 	}
 
-	scanEnabled, err := parseScanFlags([]string{"--code-mode"})
+	scanDisabled, err := parseScanFlags([]string{"--code-mode=false"})
 	if err != nil {
-		t.Fatalf("parseScanFlags --code-mode: %v", err)
+		t.Fatalf("parseScanFlags --code-mode=false: %v", err)
 	}
-	if !scanEnabled.codeMode {
-		t.Fatal("scan --code-mode should set codeMode=true")
+	if scanDisabled.codeMode {
+		t.Fatal("scan --code-mode=false should set codeMode=false")
 	}
 }
 
@@ -127,7 +127,7 @@ return JSON.stringify({
 		}
 	}))
 
-	stdoutJSON, stderr, err := runReviewCapturingBoth(t, repo, "json", "--effort", "low", "--code-mode", "--no-filter")
+	stdoutJSON, stderr, err := runReviewCapturingBoth(t, repo, "json", "--effort", "low", "--no-filter")
 	if err != nil {
 		t.Fatalf("review --code-mode failed: %v\nstderr: %s", err, stderr)
 	}
@@ -205,7 +205,7 @@ func TestScanCodeModeEndToEnd(t *testing.T) {
 	}
 	opts, err := parseScanFlags([]string{
 		"--repo", repoDir, "--path", "main.go", "--concurrency", "1",
-		"--no-plan", "--no-dedup", "--no-summary", "--code-mode", "--format", "json", "--audience", "agent",
+		"--no-plan", "--no-dedup", "--no-summary", "--format", "json", "--audience", "agent",
 	})
 	if err != nil {
 		t.Fatalf("parseScanFlags: %v", err)

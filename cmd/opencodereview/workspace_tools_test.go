@@ -175,7 +175,7 @@ func TestWorkspaceAnalysisUsesOneSnapshot(test *testing.T) {
 			}) {
 				test.Fatalf("preview omitted file: %s, %v", previewData, err)
 			}
-			if err := runReview([]string{"--repo", repo, "--analysis", "--format", "json", "--output", output, "--effort", "low", "--no-filter"}); err != nil {
+			if err := runReview([]string{"--repo", repo, "--analysis", "--code-mode=false", "--format", "json", "--output", output, "--effort", "low", "--no-filter"}); err != nil {
 				test.Fatal(err)
 			}
 			data, err := os.ReadFile(output)
@@ -196,7 +196,7 @@ func TestWorkspaceAnalysisUsesOneSnapshot(test *testing.T) {
 				if err := write("version.go", "package demo\nconst Value = 3\n"); err != nil {
 					test.Fatal(err)
 				}
-				resume := []string{"--repo", repo, "--resume", result.SessionID, "--format", "json", "--output", output, "--effort", "low", "--no-filter"}
+				resume := []string{"--repo", repo, "--resume", result.SessionID, "--code-mode=false", "--format", "json", "--output", output, "--effort", "low", "--no-filter"}
 				if err := runReview(resume); err == nil || !strings.Contains(err.Error(), "workspace changed") {
 					test.Fatalf("newly reviewable file did not invalidate resume: %v", err)
 				}
@@ -325,7 +325,7 @@ func TestWorkspaceSnapshotResumeRetriesPendingFile(test *testing.T) {
 	run := func(flags ...string) (jsonOutput, error) {
 		test.Helper()
 		output := filepath.Join(test.TempDir(), "result.json")
-		args := []string{"--repo", repo, "--format", "json", "--output", output, "--effort", "low", "--concurrency", "1", "--no-filter"}
+		args := []string{"--repo", repo, "--code-mode=false", "--format", "json", "--output", output, "--effort", "low", "--concurrency", "1", "--no-filter"}
 		runErr := runReview(append(args, flags...))
 		data, err := os.ReadFile(output)
 		if err != nil {
@@ -640,7 +640,7 @@ func TestStandaloneWorkspaceMutation(t *testing.T) {
 				}
 			})
 			output := filepath.Join(t.TempDir(), "result.json")
-			if err := runReview([]string{"--repo", repo, "--format", "json", "--output", output, "--exclude", "version-after.dat", "--no-filter", "--effort", "low"}); err != nil {
+			if err := runReview([]string{"--repo", repo, "--code-mode=false", "--format", "json", "--output", output, "--exclude", "version-after.dat", "--no-filter", "--effort", "low"}); err != nil {
 				t.Fatal(err)
 			}
 			data, err := os.ReadFile(output)
@@ -740,7 +740,7 @@ func TestWorkspaceToolsReachModelAndManifest(test *testing.T) {
 			test.Setenv("OCR_LLM_PROTOCOL", "openai")
 			test.Setenv("OCR_USE_ANTHROPIC", "false")
 			output := filepath.Join(test.TempDir(), "result.json")
-			opts, err := parseReviewFlags([]string{"--repo", repo, "--format", "json", "--audience", "agent", "--output", output})
+			opts, err := parseReviewFlags([]string{"--repo", repo, "--code-mode=false", "--format", "json", "--audience", "agent", "--output", output})
 			if err != nil {
 				test.Fatal(err)
 			}

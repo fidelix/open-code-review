@@ -96,7 +96,7 @@ func TestComparisonToolsReachModelAndManifest(test *testing.T) {
 	test.Setenv("OCR_LLM_PROTOCOL", "openai")
 	test.Setenv("OCR_USE_ANTHROPIC", "false")
 	output := filepath.Join(test.TempDir(), "result.json")
-	opts, err := parseReviewFlags([]string{"--repo", repo, "--from", base, "--to", "HEAD", "--exclude", "helper.go", "--format", "json", "--audience", "agent", "--output", output})
+	opts, err := parseReviewFlags([]string{"--repo", repo, "--from", base, "--to", "HEAD", "--exclude", "helper.go", "--code-mode=false", "--format", "json", "--audience", "agent", "--output", output})
 	if err != nil {
 		test.Fatal(err)
 	}
@@ -286,7 +286,7 @@ func TestCommandsUseTaskToolBindings(test *testing.T) {
 			if err := os.WriteFile(filepath.Join(repo, "sample.go"), []byte("package sample\n"), 0o600); err != nil {
 				test.Fatal(err)
 			}
-			arguments := []string{"--repo", repo, "--format", "json", "--audience", "agent", "--output", filepath.Join(test.TempDir(), "result.json")}
+			arguments := []string{"--repo", repo, "--code-mode=false", "--format", "json", "--audience", "agent", "--output", filepath.Join(test.TempDir(), "result.json")}
 			var runError error
 			if mode == "review" {
 				options, err := parseReviewFlags(arguments)
